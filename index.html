@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For my love</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+
+    #photo2 {
+      width: 100%; 
+      height: 100%;
+      object-fit: cover; 
+      display: block;
+      object-position: center top;
+    }
+
+    :root {
+      --color-blossom-pink:   #3E0E11;
+      --color-rosy-blush:     #6D181F;
+      --color-heartfelt-rose: #A82F39;
+      --color-deep-love:      #C54D26;
+      --color-dewdrop-green:  #5B2A12;
+      --color-spring-leaf:    #8A4A17;
+      --color-garden-green:   #5F3418;
+      --color-forest-whisper: #2A120C;
+      --color-petal-white:    #F4DFC9;
+
+      --color-bg:            var(--color-blossom-pink);
+      --color-envelope:      var(--color-rosy-blush);
+      --color-env-flap:      var(--color-heartfelt-rose);
+      --color-env-body:      var(--color-forest-whisper);
+      --color-env-fold:      rgba(238,120,61,0.32);
+      --color-letter-bg:     var(--color-petal-white);
+      --color-letter-border: var(--color-rosy-blush);
+      --color-ink:           var(--color-deep-love);
+      --color-ink-light:     var(--color-heartfelt-rose);
+      --color-accent:        var(--color-deep-love);
+      --color-heart:         var(--color-rosy-blush);
+      --font-display:        'Playfair Display', Georgia, serif;
+      --font-body:           'Lora', Georgia, serif;
+      --bounce:              cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+
+    body {
+      min-height: 100vh;
+      background-color: var(--color-bg);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+
+
+    #bgPetals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bg-petal {
+      position: absolute;
+      opacity: 0.18;
+      animation: floatPetal linear infinite;
+    }
+    @keyframes floatPetal {
+      0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0;    }
+      10%  { opacity: 0.18; }
+      90%  { opacity: 0.18; }
+      100% { transform: translateY(-20vh) rotate(360deg); opacity: 0;    }
+    }
+
+
+    .ambient-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1;
+      animation: floatHeart linear forwards;
+      opacity: 0;
+    }
+    @keyframes floatHeart {
+      0%   { opacity: 0;   transform: translateY(0)       scale(0.8); }
+      15%  { opacity: 0.6; }
+      85%  { opacity: 0.4; }
+      100% { opacity: 0;   transform: translateY(-110px)  scale(1.1); }
+    }
+
+
+    #heartsBurst {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+    .burst-heart {
+      position: absolute;
+      animation: burstHeart 1.4s ease-out forwards;
+      opacity: 0;
+    }
+    @keyframes burstHeart {
+      0%   { opacity: 1; transform: translate(0, 0)                          scale(0.5); }
+      60%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty))          scale(1.2); }
+    }
+
+
+    .page-title {
+      font-family: var(--font-display);
+      font-style: italic;
+      color: var(--color-accent);
+      animation: fadeDown 0.9s var(--bounce) both;
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0);     }
+    }
+
+    .photo-col-left  { animation: slideInLeft  1s var(--bounce) 0.3s both; }
+    .photo-col-right { animation: slideInRight 1s var(--bounce) 0.5s both; }
+    @keyframes slideInLeft  {
+      from { opacity: 0; transform: translateX(-40px); }
+      to   { opacity: 1; transform: translateX(0);     }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0);    }
+    }
+
+    .photo-frame {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3.5px solid var(--color-rosy-blush);
+      box-shadow: 0 6px 28px rgba(139,42,82,.18), 0 2px 8px rgba(139,42,82,.10);
+      position: relative;
+      transition: transform 0.35s var(--bounce), box-shadow 0.35s ease;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+    }
+    .photo-frame:hover {
+      transform: scale(1.06) rotate(-1.5deg);
+      box-shadow: 0 12px 40px rgba(139,42,82,.30);
+    }
+    .photo-frame img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+    .photo-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-style: italic; font-size: 0.8rem;
+      gap: 8px; color: var(--color-petal-white);
+    }
+    .photo-placeholder .icon { font-size: 2.2rem; line-height: 1; }
+    .photo-caption {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(139,42,82,.60));
+      color: var(--color-petal-white);
+      font-family: var(--font-display);
+      font-style: italic; font-size: 0.7rem;
+      text-align: center; padding: 20px 8px 7px;
+      pointer-events: none;
+    }
+
+
+    .envelope-wrapper {
+      animation: fadeDown 1s var(--bounce) 0.1s both;
+    }
+    .open-hint {
+      font-family: var(--font-display);
+      font-style: italic;
+      color: var(--color-ink-light);
+      animation: pulseHint 2.2s ease-in-out infinite;
+      transition: opacity 0.4s ease;
+    }
+    @keyframes pulseHint {
+      0%,100% { opacity: 1; transform: translateY(0); }
+      50%     { opacity: .5; transform: translateY(-4px); }
+    }
+
+
+    .envelope {
+      width: min(320px, 88vw);
+      height: calc(min(320px, 88vw) * 0.656); /* ~210/320 ratio */
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      user-select: none;
+    }
+    .envelope:hover:not(.opened) { transform: scale(1.03) translateY(-4px); }
+    .envelope.opened              { cursor: default; }
+
+    .env-body {
+      position: absolute; inset: 0;
+      background: var(--color-env-body);
+      border-radius: 6px 6px 14px 14px;
+      border: 2px solid var(--color-envelope);
+      overflow: hidden;
+    }
+    .env-bottom-fold {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 50%;
+      background: var(--color-envelope);
+      clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+    }
+    .env-left-fold {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 50%;
+      background: var(--color-env-fold);
+      clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+    }
+    .env-right-fold {
+      position: absolute; right: 0; top: 0; bottom: 0; width: 50%;
+      background: var(--color-env-fold);
+      clip-path: polygon(100% 0%, 0% 50%, 100% 100%);
+    }
+    .env-seal {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-size: clamp(1.6rem, 5vw, 2rem);
+      line-height: 1; z-index: 4;
+      transition: transform 0.4s var(--bounce), opacity 0.3s ease;
+      filter: drop-shadow(0 2px 4px rgba(139,42,82,.30));
+    }
+    .envelope.opened .env-seal {
+      opacity: 0; transform: translate(-50%,-50%) scale(0);
+    }
+    .env-flap {
+      position: absolute; top: 0; left: 0; right: 0; height: 50%;
+      background: var(--color-env-flap);
+      clip-path: polygon(0% 0%, 50% 100%, 100% 0%);
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.7s cubic-bezier(.4,0,.2,1);
+      z-index: 5;
+      border-radius: 6px 6px 0 0;
+      border-top: 2px solid var(--color-envelope);
+      border-left: 2px solid var(--color-envelope);
+      border-right: 2px solid var(--color-envelope);
+    }
+    .envelope.opened .env-flap {
+      transform: perspective(600px) rotateX(-180deg);
+    }
+
+
+    .letter-scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(139,42,82, 0.35);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .4s ease;
+    }
+    .letter-scrim.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+
+    .letter-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, 60px);
+      width: min(360px, 92vw);
+      max-height: 82vh;
+      overflow-y: auto;
+      background: var(--color-letter-bg);
+      border: 2px solid var(--color-letter-border);
+      border-radius: 18px;
+      padding: clamp(1.2rem, 4vw, 1.8rem) clamp(1rem, 4vw, 1.6rem) 1.4rem;
+      box-shadow: 0 24px 60px rgba(128,15,47,.25), 0 6px 20px rgba(128,15,47,.14);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity .45s ease .55s, transform .55s var(--bounce) .5s;
+    }
+    .letter-popup.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+    }
+
+
+    .letter-deco {
+      text-align: center; color: var(--color-heart);
+      font-size: 1.05rem; letter-spacing: .3em;
+      margin-bottom: .85rem;
+    }
+    .letter-salutation {
+      font-family: var(--font-display); font-style: italic;
+      font-size: clamp(.95rem, 3vw, 1.15rem);
+      color: var(--color-ink); margin-bottom: .65rem;
+    }
+    .letter-body {
+      font-size: clamp(.78rem, 2.5vw, .86rem);
+      line-height: 1.8; color: var(--color-ink);
+    }
+    .letter-body p + p { margin-top: .55rem; }
+    .letter-divider {
+      border: none; border-top: 1px dashed var(--color-letter-border);
+      margin: .8rem 0;
+    }
+    .letter-sign {
+      margin-top: 1rem;
+      font-family: var(--font-display); font-style: italic;
+      font-size: clamp(.88rem, 2.5vw, 1rem);
+      color: var(--color-accent); text-align: right;
+    }
+    .letter-close {
+      position: absolute; top: 10px; right: 12px;
+      background: none; border: none; cursor: pointer;
+      font-size: 1.1rem; color: var(--color-ink-light);
+      line-height: 1; padding: 4px 7px;
+      border-radius: 50%; transition: background .2s;
+    }
+    .letter-close:hover { background: rgba(196,91,130,.12); }
+
+  </style>
+</head>
+<body class="d-flex flex-column align-items-center justify-content-center min-vh-100 py-4 py-md-5">
+
+
+  <div id="bgPetals"></div>
+  <div id="ambientHearts"></div>
+  <div id="heartsBurst"></div>
+
+
+  <div class="container position-relative" style="z-index:10;">
+
+    <div class="row g-3 g-md-4 align-items-center justify-content-center">
+
+
+
+      <div class="col-5 col-sm-4 col-md-3 col-lg-2 photo-col-left order-1 order-md-1">
+
+        <div class="photo-frame mb-3 mb-md-3" style="transform:rotate(-2deg);">
+
+          <img src="img/por4.jpg" alt="caption text">  
+          
+          <div class="photo-caption">Lulu ♡ Kiko</div>
+        </div>
+
+
+        <div class="photo-frame" style="transform:rotate(1.5deg);">
+
+          <img src="img/wan1.jpg" alt="caption text"> 
+          <div class="photo-caption">Lulu ♡ Kiko</div>
+        </div>
+      </div>
+
+
+      <div class="col-12 col-md-5 col-lg-4 order-3 order-md-2 order-lg-2 d-flex flex-column align-items-center envelope-wrapper gap-2">
+        <p class="open-hint mb-0">Click me</p>
+
+        <div class="envelope" id="envelope" onclick="openEnvelope()">
+
+
+          <div class="env-body">
+            <div class="env-bottom-fold"></div>
+            <div class="env-left-fold"></div>
+            <div class="env-right-fold"></div>
+          </div>
+
+
+          <div class="env-flap"></div>
+
+          
+
+        </div>
+      </div>
+
+
+
+      <div class="col-5 col-sm-4 col-md-3 col-lg-2 photo-col-right order-2 order-md-3 order-lg-3">
+
+
+        <div class="photo-frame mb-3 mb-md-3" style="transform:rotate(2deg);">
+
+          <img id="photo2" src="img/toh2.jpg" alt="caption text"> 
+          <div class="photo-caption">Lulu ♡ Kiko</div>
+        </div>
+
+
+        <div class="photo-frame" style="transform:rotate(-1.2deg);">
+
+          <img src="img/treh3.jpg" alt="caption text"> 
+          <div class="photo-caption">Lulu ♡ Kiko</div>
+        </div>
+
+      </div>
+
+
+    </div>
+
+
+  </div>
+
+
+  <div class="letter-scrim" id="letterScrim" onclick="closeEnvelope()"></div>
+
+  <div class="letter-popup" id="letterPopup">
+    <button class="letter-close" onclick="closeEnvelope()" title="Close">✕</button>
+
+    <div class="letter-deco">♡</div>
+
+
+    <p class="letter-salutation">To my love,</p>
+
+    <div class="letter-body">
+
+      <p>
+        If I could describe being in love with you, I I would describe it to the feeling of lying on your lap on a cool Saturday afternoon beneath ng isang puno ng mangga while you softly hum and play your mandolin. Or like a baby being lulled to sleep by his mother’s sweet angelic voice.
+      </p>
+      <p>
+        I feel safe with you, mahal ko. I feel and know na kahit saan tayo dalhin ng buhay, at kung ano man ma-experience natin along the way, we can face it together because we have each other, each other to love, each other to care for, to keep grounded, and to cry on.
+      </p>
+      <p>
+        I remember when you told me that I inspire you? sa totoo lang, you inspire me. Ikaw ang dahilan why I do this, why I strive to be better. Every experience I've had in life feels like it has led me to you. Everything that I am is to love you, cherish you, and adore you.
+      </p>
+      <p>
+        Know that if I knew the world is ending, know that you are my last night on earth. I love you.
+      </p>
+    </div>
+
+    <hr class="letter-divider" />
+
+
+    <p class="letter-sign">&nbsp;— Kiko</p>
+  </div>
+
+
+  <audio id="letterSong" src="song/Last Night on Earth.mp3" preload="auto"></audio>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+
+    (function () {
+      const wrap   = document.getElementById('bgPetals');
+      const colors = ['#FCE8F0','#F4B8D1','#C45B82','#8B2A52','#F0FAE6','#A8DA78'];
+      for (let i = 0; i < 22; i++) {
+        const el   = document.createElement('div');
+        el.className = 'bg-petal';
+        const size = 12 + Math.random() * 26;
+        el.style.cssText = [
+          `left:${Math.random()*100}%`,
+          `width:${size}px`,
+          `height:${size}px`,
+          `background:${colors[Math.floor(Math.random()*colors.length)]}`,
+          `animation-duration:${7+Math.random()*8}s`,
+          `animation-delay:${-Math.random()*12}s`,
+          `border-radius:${Math.random()>.5?'50% 0 50% 0':'50%'}`
+        ].join(';');
+        wrap.appendChild(el);
+      }
+    })();
+
+    /* 
+    (function () {
+      const wrap   = document.getElementById('ambientHearts');
+      const hearts = ['💕','💗','💖','🌸','✨','💓'];
+      function spawn() {
+        const el = document.createElement('div');
+        el.className = 'ambient-heart';
+        el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        el.style.cssText = [
+          `left:${5+Math.random()*90}%`,
+          `bottom:${Math.random()*30}px`,
+          `animation-duration:${3.5+Math.random()*3}s`,
+          `font-size:${.75+Math.random()*.75}rem`
+        ].join(';');
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 6500);
+      }
+      spawn();
+      setInterval(spawn, 1800);
+    })();
+    */
+
+
+    let isOpen = false;
+    const letterSong = document.getElementById('letterSong');
+
+    function openEnvelope() {
+      if (isOpen) return;
+      isOpen = true;
+      document.getElementById('envelope').classList.add('opened');
+      document.querySelector('.open-hint').style.opacity = '0';
+      // Show fixed overlay
+      document.getElementById('letterScrim').classList.add('visible');
+      document.getElementById('letterPopup').classList.add('visible');
+      if (letterSong) {
+        letterSong.currentTime = 0;
+        letterSong.play().catch(() => {});
+      }
+      triggerHeartsBurst();
+    }
+
+    function closeEnvelope(e) {
+      if (e) e.stopPropagation();
+      isOpen = false;
+      document.getElementById('envelope').classList.remove('opened');
+      document.querySelector('.open-hint').style.opacity = '1';
+      // Hide fixed overlay
+      document.getElementById('letterScrim').classList.remove('visible');
+      document.getElementById('letterPopup').classList.remove('visible');
+      if (letterSong) {
+        letterSong.pause();
+        letterSong.currentTime = 0;
+      }
+    }
+
+
+
+      for (let i = 0; i < count; i++) {
+        const el    = document.createElement('div');
+        el.className = 'burst-heart';
+        el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+
+        const angle = (Math.PI*2/count)*i + (Math.random()-.5)*.6;
+        const dist  = 80 + Math.random()*130;
+        const tx    = Math.cos(angle)*dist;
+        const ty    = Math.sin(angle)*dist - 40;
+
+        el.style.cssText = [
+          `left:${cx}px`,
+          `top:${cy}px`,
+          `--tx:${tx}px`,
+          `--ty:${ty}px`,
+          `animation-delay:${Math.random()*.3}s`,
+          `font-size:${.9+Math.random()*1.1}rem`
+        ].join(';');
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1800);
+      }
+    
+  </script>
+</body>
+</html>
